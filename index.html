@@ -1,516 +1,148 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard IVA — Deviart · DICIEMBRE 2026</title>
+<title>Reporte de IVA — Deviart · DICIEMBRE 2026</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; background:#f0f4f8; color:#1e293b; line-height:1.5; padding:0 0 60px; }
-  .wrap { max-width:1180px; margin:0 auto; padding:0 20px; }
-  header.top { background:linear-gradient(135deg,#0f172a,#1e3a5f); color:#fff; padding:32px 0 28px; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 20px; }
+  header.top { background:linear-gradient(135deg,#0f172a,#1e3a5f); color:#fff; padding:30px 0 26px; }
   header.top .wrap { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; }
-  header.top h1 { font-size:26px; font-weight:700; } header.top .sub { color:#cbd5e1; font-size:14px; margin-top:4px; }
+  header.top h1 { font-size:25px; font-weight:700; } header.top .sub { color:#cbd5e1; font-size:14px; margin-top:4px; }
   header.top .fecha { color:#94a3b8; font-size:13px; text-align:right; }
   .badge-period { display:inline-block; background:#f59e0b; color:#1e293b; font-weight:700; padding:4px 12px; border-radius:20px; font-size:13px; margin-top:8px; }
-  .nota { background:#fff7ed; border:1px solid #fed7aa; border-left:4px solid #f59e0b; border-radius:8px; padding:14px 18px; margin:22px 0; font-size:13.5px; color:#7c2d12; }
-  .grid { display:grid; gap:18px; } .kpis { grid-template-columns:repeat(4,1fr); margin-top:22px; }
-  .kpi { background:#fff; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,.08); border-left:5px solid #94a3b8; }
-  .kpi .lbl { font-size:12.5px; color:#64748b; text-transform:uppercase; letter-spacing:.4px; font-weight:600; }
-  .kpi .val { font-size:25px; font-weight:700; margin-top:6px; } .kpi .meta { font-size:12px; color:#94a3b8; margin-top:5px; }
-  .kpi.ing { border-left-color:#16a34a; } .kpi.ing .val { color:#16a34a; }
-  .kpi.egr { border-left-color:#2563eb; } .kpi.egr .val { color:#2563eb; }
-  .kpi.dif { border-left-color:#f59e0b; } .kpi.dif .val { color:#d97706; }
-  .kpi.iva { border-left-color:#dc2626; } .kpi.iva .val { color:#dc2626; }
-  h2.sec { font-size:18px; margin:34px 0 14px; padding-bottom:8px; border-bottom:2px solid #e2e8f0; display:flex; align-items:center; gap:8px; }
+  .nota { background:#fff7ed; border:1px solid #fed7aa; border-left:4px solid #f59e0b; border-radius:8px; padding:12px 16px; margin:20px 0; font-size:13px; color:#7c2d12; }
+  .grid { display:grid; gap:16px; }
+  h2.sec { font-size:17px; margin:32px 0 12px; padding-bottom:8px; border-bottom:2px solid #e2e8f0; display:flex; align-items:center; gap:8px; }
+  /* 3 cajas grandes de IVA */
+  .iva-boxes { grid-template-columns:repeat(3,1fr); margin-top:22px; }
+  .ivabox { border-radius:14px; padding:24px 22px; color:#fff; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,.12); }
+  .ivabox.tras { background:linear-gradient(135deg,#16a34a,#15803d); }
+  .ivabox.acre { background:linear-gradient(135deg,#2563eb,#1d4ed8); }
+  .ivabox.neto.fav { background:linear-gradient(135deg,#0891b2,#0e7490); }
+  .ivabox.neto.pay { background:linear-gradient(135deg,#dc2626,#b91c1c); }
+  .ivabox .l { font-size:13px; opacity:.92; text-transform:uppercase; letter-spacing:.4px; font-weight:600; }
+  .ivabox .v { font-size:30px; font-weight:800; margin-top:8px; font-variant-numeric:tabular-nums; }
+  .ivabox .f { font-size:12px; opacity:.9; margin-top:8px; }
+  .eq { text-align:center; background:#fff; border-radius:12px; padding:16px; margin-top:16px; box-shadow:0 1px 3px rgba(0,0,0,.08); font-size:14.5px; }
+  .eq b { font-variant-numeric:tabular-nums; }
+  .eq .g { color:#16a34a; } .eq .b { color:#2563eb; } .eq .r { color:#0e7490; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  .card { background:#fff; border-radius:12px; padding:6px 18px 14px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  table th, table td { padding:9px 10px; border-bottom:1px solid #eef2f7; text-align:left; }
+  table th { background:#f8fafc; font-size:11.5px; text-transform:uppercase; color:#64748b; letter-spacing:.3px; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  td.iva { font-weight:700; color:#0f172a; } .pct { color:#94a3b8; width:64px; }
+  .mix { color:#b45309; font-size:11px; font-weight:600; }
+  tr.tot td { font-weight:800; background:#f1f5f9; border-top:2px solid #cbd5e1; border-bottom:none; }
+  tr.tot td.iva { color:#15803d; }
+  .two { grid-template-columns:1fr 1fr; }
   .banks { grid-template-columns:1fr 1fr; }
-  .bank { background:#fff; border-radius:12px; padding:22px; box-shadow:0 1px 3px rgba(0,0,0,.08); border-top:4px solid; }
+  .bank { background:#fff; border-radius:12px; padding:18px 20px; box-shadow:0 1px 3px rgba(0,0,0,.08); border-top:4px solid; }
   .bank.bbva { border-top-color:#004481; } .bank.sant { border-top-color:#EC0000; }
-  .bank h3 { font-size:16px; margin-bottom:14px; } .bank.bbva h3 { color:#004481; } .bank.sant h3 { color:#EC0000; }
+  .bank h3 { font-size:15px; margin-bottom:10px; } .bank.bbva h3 { color:#004481; } .bank.sant h3 { color:#EC0000; }
   .line { display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px dashed #e2e8f0; font-size:14px; }
-  .line:last-child { border-bottom:none; } .line .v { font-weight:600; } .line.sub { font-size:12.5px; color:#64748b; padding-left:14px; }
-  .pos { color:#16a34a; } .neg { color:#dc2626; } .charts { grid-template-columns:1fr 1fr; }
-  .card { background:#fff; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,.08); } .card h3 { font-size:15px; margin-bottom:12px; color:#334155; }
-  .iva-boxes { grid-template-columns:repeat(3,1fr); } .ivabox { border-radius:12px; padding:22px; color:#fff; text-align:center; }
-  .ivabox.tras { background:linear-gradient(135deg,#16a34a,#15803d); } .ivabox.acre { background:linear-gradient(135deg,#2563eb,#1d4ed8); } .ivabox.neto { background:linear-gradient(135deg,#dc2626,#b91c1c); }
-  .ivabox .l { font-size:13px; opacity:.9; } .ivabox .v { font-size:27px; font-weight:700; margin-top:6px; } .ivabox .f { font-size:11.5px; opacity:.85; margin-top:6px; }
-  .iva-bank { margin-top:16px; background:#fff; border-radius:12px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
-  .ivaintro { color:var(--muted); font-size:14px; margin-top:6px; }
-  .est-label { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin:16px 0 10px; }
-  .oficial { margin-top:18px; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .line:last-child { border-bottom:none; } .line .v { font-weight:700; font-variant-numeric:tabular-nums; }
+  .line.net { margin-top:4px; border-top:2px solid #e2e8f0; border-bottom:none; padding-top:9px; }
+  .fav { color:#0e7490; } .pay { color:#dc2626; }
+  .excl { background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; padding:13px 16px; margin-top:14px; font-size:13px; color:#475569; }
+  .excl b { color:#0f172a; }
+  .chart-box { position:relative; height:270px; } .card h3 { font-size:14px; margin:10px 2px 6px; color:#334155; }
+  .flags { background:#fff; border-radius:12px; padding:4px 20px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .flag { padding:13px 0; border-bottom:1px solid #f1f5f9; display:flex; gap:12px; align-items:flex-start; font-size:13.5px; }
+  .flag:last-child { border-bottom:none; } .flag .ic { font-size:18px; } .flag b { color:#0f172a; }
+  .oficial { margin-top:16px; border-radius:12px; padding:18px 20px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
   .oficial.ok { background:linear-gradient(135deg,#065f46,#047857); color:#fff; }
-  .oficial.pend { background:var(--card); border:1px dashed var(--faint); color:var(--muted); }
+  .oficial.pend { background:#fff; border:1px dashed #cbd5e1; color:#475569; }
   .oficial .ot { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
-  .badge-ok { font-weight:700; font-size:14.5px; } .badge-pend { font-weight:700; font-size:14.5px; }
+  .badge-ok, .badge-pend { font-weight:700; font-size:14px; }
   .oficial .src { font-size:11px; opacity:.8; font-family:ui-monospace,Menlo,monospace; }
   .ogrid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
   .ogrid>div { background:rgba(255,255,255,.12); border-radius:8px; padding:11px 13px; }
-  .ogrid .ok-k { display:block; font-size:11.5px; opacity:.88; } .ogrid .ok-v { display:block; font-size:21px; font-weight:700; margin-top:3px; font-variant-numeric:tabular-nums; }
+  .ogrid .ok-k { display:block; font-size:11.5px; opacity:.88; } .ogrid .ok-v { display:block; font-size:20px; font-weight:700; margin-top:3px; font-variant-numeric:tabular-nums; }
   .ogrid .hl { background:rgba(255,255,255,.24); box-shadow:inset 0 0 0 1px rgba(255,255,255,.4); }
-  .onote { font-size:12.5px; opacity:.92; margin-top:13px; line-height:1.5; }
-  @media(max-width:680px){ .ogrid { grid-template-columns:1fr 1fr; } }
-  table { width:100%; border-collapse:collapse; font-size:13px; }
-  table.cons th, table.cons td { padding:8px 10px; border-bottom:1px solid #eef2f7; text-align:left; }
-  table.cons th { background:#f8fafc; font-size:11.5px; text-transform:uppercase; color:#64748b; letter-spacing:.3px; }
-  .num { text-align:right; font-variant-numeric:tabular-nums; } .center { text-align:center; }
-  .tag { display:inline-block; padding:2px 9px; border-radius:11px; font-size:11px; font-weight:700; }
-  .iva-si { background:#dcfce7; color:#15803d; } .iva-no { background:#fee2e2; color:#b91c1c; }
-  .alerts { background:#fff; border-radius:12px; padding:8px 22px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
-  .alert { padding:14px 0; border-bottom:1px solid #f1f5f9; display:flex; gap:12px; align-items:flex-start; font-size:13.5px; }
-  .alert:last-child { border-bottom:none; } .alert .ic { font-size:18px; } .alert b { color:#0f172a; }
-  .tabs { display:flex; gap:6px; flex-wrap:wrap; }
-  .tab-btn { background:#e2e8f0; border:none; padding:10px 16px; border-radius:8px 8px 0 0; cursor:pointer; font-size:13px; font-weight:600; color:#475569; }
-  .tab-btn.active { background:#fff; color:#0f172a; box-shadow:0 -2px 4px rgba(0,0,0,.04); }
-  .tab-btn .badge { background:#cbd5e1; border-radius:10px; padding:1px 7px; font-size:11px; margin-left:4px; } .tab-btn.active .badge { background:#1e3a5f; color:#fff; }
-  .tab-pane { display:none; background:#fff; border-radius:0 12px 12px 12px; padding:14px; box-shadow:0 1px 3px rgba(0,0,0,.08); max-height:460px; overflow-y:auto; }
-  .tab-pane.active { display:block; }
-  table.detalle th, table.detalle td { padding:6px 9px; border-bottom:1px solid #f1f5f9; }
-  table.detalle th { position:sticky; top:0; background:#f8fafc; font-size:11px; text-transform:uppercase; color:#64748b; }
-  table.detalle td.desc { color:#475569; font-size:12px; max-width:430px; }
-  table.detalle tfoot td { font-weight:700; background:#f8fafc; border-top:2px solid #e2e8f0; }
-  footer { text-align:center; color:#94a3b8; font-size:12px; margin-top:40px; padding-top:20px; } .chart-box { position:relative; height:300px; }
-  @media(max-width:820px){ .kpis,.banks,.charts,.iva-boxes{grid-template-columns:1fr;} header.top .wrap{flex-direction:column;align-items:flex-start;} header.top .fecha{text-align:left;} }
+  .onote { font-size:12.5px; opacity:.92; margin-top:11px; line-height:1.5; }
+  footer { text-align:center; color:#94a3b8; font-size:12px; margin-top:38px; padding-top:20px; }
+  @media(max-width:820px){ .iva-boxes,.two,.banks{grid-template-columns:1fr;} header.top .wrap{flex-direction:column;align-items:flex-start;} header.top .fecha{text-align:left;} .ogrid{grid-template-columns:1fr 1fr;} }
 </style></head><body>
 <header class="top"><div class="wrap">
-  <div><h1>Dashboard IVA — Ingresos vs Egresos</h1><div class="sub">Deviart SA de CV · BBVA + Santander</div>
+  <div><h1>🧾 Reporte de IVA — Deviart</h1><div class="sub">IVA cobrado vs IVA pagado · BBVA + Santander</div>
     <div class="badge-period">📅 DICIEMBRE 2026 (acumulado al 29/12/2026)</div></div>
-  <div class="fecha">Corte: 29/12/2026<br>Para: Dirección General</div></div></header>
+  <div class="fecha">Corte: 29/12/2026<br>Para: Dirección / Contador</div></div></header>
 <div class="wrap">
-  <div class="nota"><b>Nota metodológica.</b> Estimación interna de IVA con tasa 16% sobre montos con IVA incluido (factor 16/116).
-    Cifras de los movimientos bancarios de BBVA y Santander (ingresos = hoja del mes; egresos = hoja PROVEEDORES), acumulado del mes a la fecha.
-    Los <b>movimientos financieros</b> (fondos, dividendos, devoluciones, impuestos, nómina) <b>no generan IVA</b> y se excluyen de la base gravable.
-    <b>No sustituye la declaración fiscal oficial</b> — confirmar con el contador.</div>
-  <div class="grid kpis">
-    <div class="kpi ing"><div class="lbl">Total Ingresos</div><div class="val">$8,510,926</div><div class="meta">Operativos $4,999,793 · No grav. $3,511,133</div></div>
-    <div class="kpi egr"><div class="lbl">Total Egresos</div><div class="val">$7,292,373</div><div class="meta">Operativos $6,876,198 · No grav. $416,175</div></div>
-    <div class="kpi dif"><div class="lbl">Diferencia Neta</div><div class="val">$1,218,553</div><div class="meta">Flujo bruto ingresos − egresos</div></div>
-    <div class="kpi ing"><div class="lbl">IVA Neto (estimado) a favor</div><div class="val">$-258,814</div><div class="meta">Estimado por flujo bancario</div></div>
+  <div class="nota"><b>Estimado por flujo bancario</b> — IVA al 16% sobre montos con IVA incluido (factor 16/116), tomado de los movimientos gravables de BBVA y Santander. Los movimientos financieros (inversión, nómina, impuestos, devoluciones) <b>no llevan IVA</b> y quedan fuera. <b>No sustituye la declaración oficial</b>; confirmar con el contador.</div>
+
+  <div class="oficial pend">
+      <span class="badge-pend">⏳ IVA oficial (declaración) — pendiente del cierre</span>
+      <div class="onote">Se carga del reporte del contador al cierre del mes (archivo «PAGO PROVISIONAL DICIEMBRE 2026.xlsx»). Lo de abajo es el <b>estimado por flujo bancario</b>.</div>
+    </div>
+
+  <h2 class="sec">🧾 IVA del periodo (estimado)</h2>
+  <div class="grid iva-boxes">
+    <div class="ivabox tras"><div class="l">IVA cobrado · trasladado</div><div class="v">$689,626.62</div><div class="f">sobre ventas gravables $4,999,793</div></div>
+    <div class="ivabox acre"><div class="l">IVA pagado · acreditable</div><div class="v">$948,441.05</div><div class="f">sobre gastos gravables $6,876,198</div></div>
+    <div class="ivabox neto fav"><div class="l">IVA a favor</div><div class="v">$258,814.43</div><div class="f">trasladado − acreditable</div></div>
   </div>
-  <h2 class="sec">🏦 Comparativa por banco</h2>
+  <div class="eq"><b class="g">$689,626.62</b> IVA cobrado &nbsp;−&nbsp; <b class="b">$948,441.05</b> IVA pagado &nbsp;=&nbsp; <b class="r">$-258,814.43</b> a favor</div>
+
+  <h2 class="sec">📥 Ingresos de IVA — trasladado (cobrado en ventas)</h2>
+  <div class="card"><table><thead><tr><th>Origen</th><th class="num">Base gravable</th><th class="num">IVA 16%</th><th class="num">%</th></tr></thead>
+    <tbody><tr><td>Otros ingresos</td><td class='num'>$1,783,967.14</td><td class='num iva'>$246,064.43</td><td class='num pct'>35.7%</td></tr>
+<tr><td>Mercado Libre</td><td class='num'>$886,802.14</td><td class='num iva'>$122,317.54</td><td class='num pct'>17.7%</td></tr>
+<tr><td>Shein</td><td class='num'>$551,626.85</td><td class='num iva'>$76,086.46</td><td class='num pct'>11.0%</td></tr>
+<tr><td>PayPal</td><td class='num'>$487,504.96</td><td class='num iva'>$67,242.06</td><td class='num pct'>9.8%</td></tr>
+<tr><td>Importación/Otros (IMP)</td><td class='num'>$388,327.14</td><td class='num iva'>$53,562.36</td><td class='num pct'>7.8%</td></tr>
+<tr><td>TikTok Shop</td><td class='num'>$347,558.33</td><td class='num iva'>$47,939.08</td><td class='num pct'>7.0%</td></tr>
+<tr><td>Amazon</td><td class='num'>$248,466.05</td><td class='num iva'>$34,271.18</td><td class='num pct'>5.0%</td></tr>
+<tr><td>Distribuidores (FDIS)</td><td class='num'>$217,366.60</td><td class='num iva'>$29,981.60</td><td class='num pct'>4.3%</td></tr>
+<tr><td>Conekta</td><td class='num'>$45,109.33</td><td class='num iva'>$6,221.98</td><td class='num pct'>0.9%</td></tr>
+<tr><td>Facturación directa</td><td class='num'>$43,064.42</td><td class='num iva'>$5,939.92</td><td class='num pct'>0.9%</td></tr>
+<tr class='tot'><td>TOTAL IVA trasladado</td><td class='num'>$4,999,792.96</td><td class='num iva'>$689,626.62</td><td class='num pct'>100%</td></tr></tbody></table></div>
+
+  <h2 class="sec">📤 Egresos de IVA — acreditable (pagado en gastos)</h2>
+  <div class="card"><table><thead><tr><th>Concepto</th><th class="num">Base gravable</th><th class="num">IVA 16%</th><th class="num">%</th></tr></thead>
+    <tbody><tr><td>Proveedores / Pagos <span class='mix'>(40/41 gravables)</span></td><td class='num'>$5,194,125.23</td><td class='num iva'>$716,431.07</td><td class='num pct'>75.5%</td></tr>
+<tr><td>Insumos / Fletes</td><td class='num'>$568,539.91</td><td class='num iva'>$78,419.30</td><td class='num pct'>8.3%</td></tr>
+<tr><td>Asesorías</td><td class='num'>$322,725.00</td><td class='num iva'>$44,513.79</td><td class='num pct'>4.7%</td></tr>
+<tr><td>Renta</td><td class='num'>$269,739.07</td><td class='num iva'>$37,205.39</td><td class='num pct'>3.9%</td></tr>
+<tr><td>Paquetería / Envíos</td><td class='num'>$249,297.97</td><td class='num iva'>$34,385.93</td><td class='num pct'>3.6%</td></tr>
+<tr><td>Compras con tarjeta</td><td class='num'>$148,289.14</td><td class='num iva'>$20,453.67</td><td class='num pct'>2.2%</td></tr>
+<tr><td>Otros gastos</td><td class='num'>$82,461.29</td><td class='num iva'>$11,373.97</td><td class='num pct'>1.2%</td></tr>
+<tr><td>Combustible</td><td class='num'>$30,000.00</td><td class='num iva'>$4,137.93</td><td class='num pct'>0.4%</td></tr>
+<tr><td>Equipo / Servicios</td><td class='num'>$11,020.00</td><td class='num iva'>$1,520.00</td><td class='num pct'>0.2%</td></tr>
+<tr class='tot'><td>TOTAL IVA acreditable</td><td class='num'>$6,876,197.61</td><td class='num iva'>$948,441.05</td><td class='num pct'>100%</td></tr></tbody></table></div>
+
+  <div class="excl">➖ <b>Fuera de la base de IVA</b> (no gravables, excluidos): ingresos $3,511,133.40 (inversión/devoluciones) · egresos $416,175.44 (nómina/impuestos/cheques/comisiones). No generan IVA.</div>
+
+  <h2 class="sec">🏦 IVA por banco</h2>
   <div class="grid banks">
     <div class="bank bbva"><h3>BBVA</h3>
-      <div class="line"><span>Ingresos totales</span><span class="v pos">$8,153,295.41</span></div>
-      <div class="line sub"><span>· Operativos (con IVA)</span><span class="v">$4,642,162.01</span></div>
-      <div class="line sub"><span>· No gravables</span><span class="v">$3,511,133.40</span></div>
-      <div class="line"><span>Egresos totales</span><span class="v neg">$6,840,545.72</span></div>
-      <div class="line sub"><span>· Operativos (con IVA)</span><span class="v">$6,715,674.39</span></div>
-      <div class="line sub"><span>· No gravables</span><span class="v">$124,871.33</span></div></div>
+      <div class="line"><span>IVA cobrado (trasladado)</span><span class="v">$640,298.21</span></div>
+      <div class="line"><span>IVA pagado (acreditable)</span><span class="v">$926,299.92</span></div>
+      <div class="line net"><span>IVA neto</span><span class="v fav">$-286,001.71 a favor</span></div></div>
     <div class="bank sant"><h3>Santander</h3>
-      <div class="line"><span>Ingresos totales</span><span class="v pos">$357,630.95</span></div>
-      <div class="line sub"><span>· Operativos (con IVA)</span><span class="v">$357,630.95</span></div>
-      <div class="line sub"><span>· No gravables</span><span class="v">$0.00</span></div>
-      <div class="line"><span>Egresos totales</span><span class="v neg">$451,827.33</span></div>
-      <div class="line sub"><span>· Operativos (con IVA)</span><span class="v">$160,523.22</span></div>
-      <div class="line sub"><span>· No gravables (imptos/nómina/cheques)</span><span class="v">$291,304.11</span></div></div>
+      <div class="line"><span>IVA cobrado (trasladado)</span><span class="v">$49,328.41</span></div>
+      <div class="line"><span>IVA pagado (acreditable)</span><span class="v">$22,141.13</span></div>
+      <div class="line net"><span>IVA neto</span><span class="v pay">$27,187.28 a pagar</span></div></div>
   </div>
-  <h2 class="sec">📊 Operación gravable por concepto</h2>
-  <div class="grid charts">
-    <div class="card"><h3>Ingresos operativos por canal</h3><div class="chart-box"><canvas id="chIng"></canvas></div></div>
-    <div class="card"><h3>Egresos operativos por categoría</h3><div class="chart-box"><canvas id="chEgr"></canvas></div></div>
+
+  <h2 class="sec">📊 IVA por concepto</h2>
+  <div class="grid two">
+    <div class="card"><h3>IVA trasladado por origen</h3><div class="chart-box"><canvas id="chT"></canvas></div></div>
+    <div class="card"><h3>IVA acreditable por concepto</h3><div class="chart-box"><canvas id="chA"></canvas></div></div>
   </div>
-  <h2 class="sec">🧾 IVA del mes</h2>
-  <p class="ivaintro">Dos números: el <b>estimado semanal</b> (por flujo bancario, indicativo) y el <b>declarado oficial</b> (del reporte del contador, al cierre). <b>El que se paga es el oficial.</b></p>
-  <div class="est-label">🟡 Estimado por flujo bancario · preliminar al 29/12/2026</div>
-  <div class="grid iva-boxes">
-    <div class="ivabox tras"><div class="l">IVA Trasladado</div><div class="v">$689,627</div><div class="f">16/116 × ingresos operativos (banco)</div></div>
-    <div class="ivabox acre"><div class="l">IVA Acreditable</div><div class="v">$948,441</div><div class="f">16/116 × egresos operativos (banco)</div></div>
-    <div class="ivabox neto"><div class="l">IVA Neto estimado (a favor)</div><div class="v">$-258,814</div><div class="f">Trasladado − Acreditable</div></div>
-  </div>
-  <div class="oficial pend">
-      <div class="ot"><span class="badge-pend">⏳ Declarado — oficial</span></div>
-      <div class="onote">Pendiente del cierre del mes. Se carga solo del reporte del contador cuando el archivo «PAGO PROVISIONAL DICIEMBRE 2026.xlsx» esté en la carpeta — entonces aquí aparece el IVA real a declarar, al peso.</div>
-    </div>
-  <h2 class="sec">⚠️ Partidas a revisar con el contador</h2>
-  <div class="alerts"><div class="alert"><span class="ic">💡</span><div><b>IVA neto en saldo A FAVOR ($-258,814).</b> Al corte (29/12/2026) el IVA acreditable ($948,441) supera al trasladado ($689,627); típico en los primeros días del mes (egresos ya pagados, ventas aún acumulándose). Se normaliza conforme avanza el mes.</div></div>
-<div class="alert"><span class="ic">↩️</span><div><b>Devolución SPEI $10,987</b> (ingreso): partida <b>no gravable</b>, fuera de la base de IVA.</div></div>
-<div class="alert"><span class="ic">🏦</span><div><b>Rescate de inversión $3,500,146</b> (ingreso): partida <b>no gravable</b>, fuera de la base de IVA. Es dinero propio que <b>regresa de la inversión</b> (redención BBVAPYM), <b>no ingreso operativo</b>: infla el total de ingresos y la <b>diferencia neta</b>, pero no cambia el IVA ni refleja ventas del mes.</div></div>
-<div class="alert"><span class="ic">🏛️</span><div><b>Aportaciones / Línea de captura $37,265</b> (egreso): partida <b>no gravable</b>, fuera de la base de IVA. Pago a gobierno vía línea de captura (IMSS/INFONAVIT/SAT); sin IVA acreditable. Confirmar naturaleza con el contador.</div></div>
-<div class="alert"><span class="ic">🧾</span><div><b>Cheque en efectivo $44,026</b> (egreso): partida <b>no gravable</b>, fuera de la base de IVA.</div></div>
-<div class="alert"><span class="ic">🏛️</span><div><b>Impuestos federales $44,334</b> (egreso): partida <b>no gravable</b>, fuera de la base de IVA. Pago directo al SAT (guía/CIE); es impuesto, <b>no genera IVA acreditable</b>.</div></div>
-<div class="alert"><span class="ic">👥</span><div><b>Nómina $280,802</b> (egreso): partida <b>no gravable</b>, fuera de la base de IVA. Asegurar CFDI de nómina timbrado.</div></div>
-<div class="alert"><span class="ic">🛒</span><div><b>Shein $551,627</b>: gran ingreso operativo. Confirmar que Shein emite <b>CFDI con IVA</b>.</div></div>
-<div class="alert"><span class="ic">📄</span><div><b>Pagos por transferencia SPEI</b> a proveedores: el IVA acreditable solo procede con <b>CFDI válido</b> de cada proveedor.</div></div></div>
-  <h2 class="sec">📋 Ingresos por canal (consolidado)</h2>
-  <div class="card"><table class="cons"><thead><tr><th>Canal</th><th class="center">Movs</th><th class="num">Monto</th><th class="center">IVA</th><th class="num">IVA implícito</th></tr></thead><tbody><tr><td>Rescate de inversión</td><td class='center'>4</td><td class='num'>$3,500,146.20</td><td class='center'><span class="tag iva-no">No</span></td><td class='num'>—</td></tr>
-<tr><td>Otros ingresos</td><td class='center'>29</td><td class='num'>$1,783,967.14</td><td class='center'><span class="tag iva-si">Sí</span></td><td class='num'>$246,064.43</td></tr>
-<tr><td>Mercado Libre</td><td class='center'>76</td><td class='num'>$886,802.14</td><td class='center'><span class="tag iva-si">Sí</span></td><td class='num'>$122,317.54</td></tr>
-<tr><td>Shein</td><td class='center'>8</td><td class='num'>$551,626.85</td><td class='center'><span class="tag iva-si">Sí</span></td><td class='num'>$76,086.46</td></tr>
-<tr><td>PayPal</td><td class='center'>32</td><td class='num'>$487,504.96</td><td class='center'><span class="tag iva-si">Sí</span></td><td class='num'>$67,242.06</td></tr>
-<tr><td>Importación/Otros (IMP)</td><td class='center'>12</td><td class='num'>$388,327.14</td><td class='center'><span class="tag iva-si">Sí</span></td><td class='num'>$53,562.36</td></tr>
-<tr><td>TikTok Shop</td><td class='center'>29</td><td class='num'>$347,558.33</td><td class='center'><span class="tag iva-si">Sí</span></td><td class='num'>$47,939.08</td></tr>
-<tr><td>Amazon</td><td class='center'>2</td><td class='num'>$248,466.05</td><td class='center'><span class="tag iva-si">Sí</span></td><td class='num'>$34,271.18</td></tr>
-<tr><td>Distribuidores (FDIS)</td><td class='center'>2</td><td class='num'>$217,366.60</td><td class='center'><span class="tag iva-si">Sí</span></td><td class='num'>$29,981.60</td></tr>
-<tr><td>Conekta</td><td class='center'>10</td><td class='num'>$45,109.33</td><td class='center'><span class="tag iva-si">Sí</span></td><td class='num'>$6,221.98</td></tr>
-<tr><td>Facturación directa</td><td class='center'>1</td><td class='num'>$43,064.42</td><td class='center'><span class="tag iva-si">Sí</span></td><td class='num'>$5,939.92</td></tr>
-<tr><td>Devolución SPEI</td><td class='center'>2</td><td class='num'>$10,987.20</td><td class='center'><span class="tag iva-no">No</span></td><td class='num'>—</td></tr></tbody></table></div>
-  <h2 class="sec">📋 Egresos por categoría (consolidado)</h2>
-  <div class="card"><table class="cons"><thead><tr><th>Categoría</th><th class="center">Movs</th><th class="num">Monto</th><th class="center">IVA</th><th class="num">IVA implícito</th></tr></thead><tbody><tr><td>Proveedores / Pagos</td><td class='center'>41</td><td class='num'>$5,203,222.23</td><td class='center'><span class="tag iva-no">No</span></td><td class='num'>—</td></tr>
-<tr><td>Insumos / Fletes</td><td class='center'>5</td><td class='num'>$568,539.91</td><td class='center'><span class="tag iva-si">Sí</span></td><td class='num'>$78,419.30</td></tr>
-<tr><td>Asesorías</td><td class='center'>2</td><td class='num'>$322,725.00</td><td class='center'><span class="tag iva-si">Sí</span></td><td class='num'>$44,513.79</td></tr>
-<tr><td>Nómina</td><td class='center'>8</td><td class='num'>$280,801.60</td><td class='center'><span class="tag iva-no">No</span></td><td class='num'>—</td></tr>
-<tr><td>Renta</td><td class='center'>5</td><td class='num'>$269,739.07</td><td class='center'><span class="tag iva-si">Sí</span></td><td class='num'>$37,205.39</td></tr>
-<tr><td>Paquetería / Envíos</td><td class='center'>6</td><td class='num'>$249,297.97</td><td class='center'><span class="tag iva-si">Sí</span></td><td class='num'>$34,385.93</td></tr>
-<tr><td>Compras con tarjeta</td><td class='center'>44</td><td class='num'>$148,289.14</td><td class='center'><span class="tag iva-si">Sí</span></td><td class='num'>$20,453.67</td></tr>
-<tr><td>Otros gastos</td><td class='center'>15</td><td class='num'>$82,461.29</td><td class='center'><span class="tag iva-si">Sí</span></td><td class='num'>$11,373.97</td></tr>
-<tr><td>Impuestos federales</td><td class='center'>2</td><td class='num'>$44,334.00</td><td class='center'><span class="tag iva-no">No</span></td><td class='num'>—</td></tr>
-<tr><td>Cheque en efectivo</td><td class='center'>7</td><td class='num'>$44,026.31</td><td class='center'><span class="tag iva-no">No</span></td><td class='num'>—</td></tr>
-<tr><td>Aportaciones / Línea de captura</td><td class='center'>1</td><td class='num'>$37,264.61</td><td class='center'><span class="tag iva-no">No</span></td><td class='num'>—</td></tr>
-<tr><td>Combustible</td><td class='center'>3</td><td class='num'>$30,000.00</td><td class='center'><span class="tag iva-si">Sí</span></td><td class='num'>$4,137.93</td></tr>
-<tr><td>Equipo / Servicios</td><td class='center'>1</td><td class='num'>$11,020.00</td><td class='center'><span class="tag iva-si">Sí</span></td><td class='num'>$1,520.00</td></tr>
-<tr><td>Comisiones bancarias</td><td class='center'>3</td><td class='num'>$651.92</td><td class='center'><span class="tag iva-no">No</span></td><td class='num'>—</td></tr></tbody></table></div>
-  <h2 class="sec">🔍 Detalle de movimientos</h2>
-  <div class="tabs"><button class="tab-btn active" onclick="showTab(0)">BBVA Ingresos <span class="badge">202</span></button><button class="tab-btn " onclick="showTab(1)">BBVA Egresos <span class="badge">84</span></button><button class="tab-btn " onclick="showTab(2)">Santander Ingresos <span class="badge">5</span></button><button class="tab-btn " onclick="showTab(3)">Santander Egresos <span class="badge">59</span></button></div>
-  <div class="tab-pane active" id="pane0"><table class="detalle"><thead><tr><th>Fecha</th><th>Concepto</th><th>Grupo</th><th>Monto</th><th>IVA</th></tr></thead><tbody><tr><td>01/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0162673075 110 28814772611281050845674</td><td>PayPal</td><td class='num'>$13,240.56</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>01/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0162605802 110 05940662611301234192551</td><td>PayPal</td><td class='num'>$11,889.17</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>01/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0161282778 706 1643007Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$9,622.74</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>01/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0162442687 110 71995702611291134186229</td><td>PayPal</td><td class='num'>$5,801.07</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>01/12/2026</td><td class='desc'>SPEI RECIBIDOBANORTE/0165886043 072 03510520351052 Conekta</td><td>Conekta</td><td class='num'>$3,832.87</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>01/12/2026</td><td class='desc'>SPEI RECIBIDOAZTECA/0162708230 127 7291440kenia segura vasos</td><td>Importación/Otros (IMP)</td><td class='num'>$3,032.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>01/12/2026</td><td class='desc'>DEPOSITO DE TERCERO API/CTOAPIC00000016 APIC KPAY00000000009190</td><td>Otros ingresos</td><td class='num'>$1,960.78</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>01/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0166651592 722 9678534MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,350.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/2026</td><td class='desc'>VENTA FONDOS DE INVERSION/BBVAPYM B-5 00 OPERADO EN CANAL BNET</td><td>Rescate de inversión</td><td class='num'>$1,000,045.41</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>02/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0170163971 110 19112722612010934196347</td><td>PayPal</td><td class='num'>$108,338.34</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/2026</td><td class='desc'>DEPOSITO DE TERCERO/REFBNTC00557951 PIG FACTURAS VARIAS BMRCASH</td><td>Facturación directa</td><td class='num'>$43,064.42</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0170086310 110 70693302612010917529787</td><td>PayPal</td><td class='num'>$34,280.04</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0169315462 706 8608055Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$9,683.39</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0170423438 722 8514610MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$2,609.48</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/2026</td><td class='desc'>SPEI RECIBIDOBANORTE/0173018706 072 21404312140431 Conekta</td><td>Conekta</td><td class='num'>$2,062.89</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0170419829 722 7589072MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,392.50</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0170429739 722 9060374MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,304.74</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0170426566 722 8873081MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,292.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>03/12/2026</td><td class='desc'>VENTA FONDOS DE INVERSION/BBVAPYM B-5 00 OPERADO EN CANAL BNET</td><td>Rescate de inversión</td><td class='num'>$1,000,029.60</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>03/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0177017931 110 82529082612020900873686</td><td>PayPal</td><td class='num'>$28,802.88</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>03/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0176265113 706 5423075Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$16,852.09</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>03/12/2026</td><td class='desc'>SPEI RECIBIDOBANORTE/0179364051 072 00394340039434 Conekta</td><td>Conekta</td><td class='num'>$7,148.12</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>04/12/2026</td><td class='desc'>SPEI RECIBIDOBMONEX/0185113595 112 0041226FAC. IMP/2026/00142-147</td><td>Importación/Otros (IMP)</td><td class='num'>$76,003.20</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>04/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0183453264 706 1345035Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$19,947.65</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>04/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0184426390 110 55901672612031034216371</td><td>PayPal</td><td class='num'>$16,680.19</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>04/12/2026</td><td class='desc'>SPEI RECIBIDOBANORTE/0187825462 072 20428692042869 Conekta</td><td>Conekta</td><td class='num'>$6,087.53</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>04/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0185389222 722 7717717MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$3,062.80</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>04/12/2026</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0083122994 BNET 1597712428 anticipo jose acop</td><td>Importación/Otros (IMP)</td><td class='num'>$3,016.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>04/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0185399141 722 7969537MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$988.68</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>04/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0185403319 722 8257391MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$790.32</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>04/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0185394419 722 8495185MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$257.20</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>05/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0192328747 706 4037131Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$12,458.55</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>06/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0199065625 706 1704959Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$16,722.55</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>07/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0108823777 722 2612735MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$150,000.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>07/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0104959344 706 3967176703967176</td><td>Shein</td><td class='num'>$102,800.60</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>07/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0104543462 706 3941926703941926</td><td>Shein</td><td class='num'>$74,533.86</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>07/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0104958487 110 70318312612040934223850</td><td>PayPal</td><td class='num'>$22,686.02</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>07/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0104138926 706 1221368Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$21,560.85</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>07/12/2026</td><td class='desc'>SPEI RECIBIDOBANORTE/0107530697 072 62727146272714 Conekta</td><td>Conekta</td><td class='num'>$4,963.77</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>07/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0105099213 722 7151563MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$2,900.13</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>07/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0105101757 722 7939247MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,014.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>08/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0111497638 706 8391245Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$21,554.92</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>08/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0112544458 110 45734332612071150916290</td><td>PayPal</td><td class='num'>$16,251.53</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>08/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0112700803 110 93950152612061117575022</td><td>PayPal</td><td class='num'>$15,213.69</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>08/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0112610109 110 27318832612051317570870</td><td>PayPal</td><td class='num'>$11,937.71</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>08/12/2026</td><td class='desc'>SPEI RECIBIDOBANORTE/0114264792 072 51111995111199 Conekta</td><td>Conekta</td><td class='num'>$11,100.50</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>08/12/2026</td><td class='desc'>DEPOSITO DE TERCERO API/CTOAPIC00000016 APIC KPAY00000000009885</td><td>Otros ingresos</td><td class='num'>$3,977.34</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>08/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0115856924 722 6497749Pago Barper</td><td>Mercado Libre</td><td class='num'>$3,027.60</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>08/12/2026</td><td class='desc'>SPEI RECIBIDOAZTECA/0113656041 127 7291440vasos</td><td>Otros ingresos</td><td class='num'>$1,863.54</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>08/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0112248247 722 4151274MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$629.85</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>09/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0118041144 706 0368387Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$18,287.25</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>09/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0118856230 110 07901942612081250925226</td><td>PayPal</td><td class='num'>$15,469.93</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>09/12/2026</td><td class='desc'>SPEI RECIBIDOHSBC/0119135633 021 0000001VASOS REUSABLES S175667</td><td>Otros ingresos</td><td class='num'>$5,846.40</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>09/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0119075269 722 4548084MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$3,474.56</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>09/12/2026</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0041811321 BNET 0490870080 Nathaly g maldonad</td><td>Otros ingresos</td><td class='num'>$3,027.60</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>09/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0119059616 722 8597121MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$2,900.13</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>09/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0119073547 722 9562879MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$2,323.70</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>09/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0119070107 722 5295410MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,136.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>09/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0119066859 722 6616614MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,071.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>09/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0119065105 722 4503932MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,071.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>09/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0119062810 722 4755652MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,067.84</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>09/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0119071466 722 1706183MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$578.50</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>09/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0119057955 722 9102783MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$384.09</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>09/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0119061404 722 6630476MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$257.21</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>09/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0119068623 722 5373404MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$223.52</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>10/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0125937893 110 06705512612091317601436</td><td>PayPal</td><td class='num'>$18,730.52</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>10/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0125041479 706 2447514Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$11,499.95</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>10/12/2026</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0063076088 BNET 1532541524 liquidacion vasos</td><td>Importación/Otros (IMP)</td><td class='num'>$3,016.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>10/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0126472076 722 4205039MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$2,323.70</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>10/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0126479849 722 3371719MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,292.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>10/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0126476132 722 1931792MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$965.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>11/12/2026</td><td class='desc'>TEF RECIBIDO HSBC/3692875410 021 0000001DASMJBLGM3HWVAR</td><td>Amazon</td><td class='num'>$92,834.77</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>11/12/2026</td><td class='desc'>SPEI RECIBIDOSANTANDER/0134864851 014 9098169F 164</td><td>Importación/Otros (IMP)</td><td class='num'>$43,500.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>11/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0133741648 110 36491662612100934269413</td><td>PayPal</td><td class='num'>$15,184.91</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>11/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0132693915 706 6428159Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$9,892.46</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>11/12/2026</td><td class='desc'>SPEI RECIBIDOBANORTE/0136392337 072 85109118510911 Conekta</td><td>Conekta</td><td class='num'>$3,195.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>11/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0134205428 722 1311366MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,935.15</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>11/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0134227515 722 2828728MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,890.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>11/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0134218520 722 1105665MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,563.70</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>11/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0134197206 722 2450545MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,360.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>11/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0134216366 722 1553934MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,292.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>11/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0134212903 722 2900545MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,292.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>11/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0134208665 722 1143445MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,292.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>11/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0134195937 722 2182625MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,119.40</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>12/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0141683410 706 4529380Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$8,471.23</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>13/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0148214639 706 3704902Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$15,536.97</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>14/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0154476022 706 6364672706364672</td><td>Shein</td><td class='num'>$129,011.40</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>14/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0153985813 706 6342037706342037</td><td>Shein</td><td class='num'>$62,252.57</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>14/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0153524035 706 8306985Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$16,203.06</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>14/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0154330549 110 00364952612110934278705</td><td>PayPal</td><td class='num'>$9,861.32</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>14/12/2026</td><td class='desc'>SPEI RECIBIDOBANORTE/0157532192 072 49291434929143 Conekta</td><td>Conekta</td><td class='num'>$1,033.92</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0034044532 BNET 1132552418 vasos de plastico</td><td>Otros ingresos</td><td class='num'>$60,000.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0163624896 110 64786312612120800951209</td><td>PayPal</td><td class='num'>$13,222.20</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0161867962 706 8570417Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$10,980.34</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0163724038 722 4915743MERCADO\*PAGO</td><td>Devolución SPEI</td><td class='num'>$9,097.00</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0163011717 722 5892003MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$5,870.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0163101641 110 01549012612141050968135</td><td>PayPal</td><td class='num'>$4,822.04</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0162957388 110 04130952612130934292999</td><td>PayPal</td><td class='num'>$4,708.41</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0163001708 722 7341007MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$3,295.60</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0163009848 722 8636417MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,934.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0163013619 722 7323217MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,372.75</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>DEPOSITO DE TERCERO API/CTOAPIC00000016 APIC KPAY00000000010535</td><td>Otros ingresos</td><td class='num'>$944.60</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0163008233 722 6565583MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$608.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0162999115 722 3850182MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$497.80</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0163005710 722 8776271MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$354.35</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0163004162 722 7738943MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$304.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>16/12/2026</td><td class='desc'>SPEI RECIBIDOBAJIO/0175966689 030 5417826FS3 379y386y387 Gracias</td><td>Otros ingresos</td><td class='num'>$727,766.60</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>16/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0172803051 722 9331292MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$250,000.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>16/12/2026</td><td class='desc'>SPEI RECIBIDOHSBC/0173124504 021 0177330VASOS SUN</td><td>Otros ingresos</td><td class='num'>$28,927.50</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>16/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0171443282 706 4845563Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$13,118.79</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>16/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0172477439 110 92834122612151334315942</td><td>PayPal</td><td class='num'>$12,012.84</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>16/12/2026</td><td class='desc'>SPEI RECIBIDOHSBC/0177746140 021 0161226Transferencia SPEI</td><td>Otros ingresos</td><td class='num'>$12,000.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>16/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0172635191 722 3763982MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$3,876.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>16/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0172605789 722 3902716MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,450.06</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>16/12/2026</td><td class='desc'>COMP SPEI/COMP SPEI BB5417826020773</td><td>Otros ingresos</td><td class='num'>$0.09</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>17/12/2026</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0074826059 BNET 0192647168 globos al mayoreo</td><td>Otros ingresos</td><td class='num'>$31,328.12</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>17/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0180142896 110 96997352612161200989858</td><td>PayPal</td><td class='num'>$30,600.28</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>17/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0179328968 706 9248589Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$20,076.94</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>17/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0180535536 722 9506661MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$3,170.62</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>17/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0180530473 722 7793200MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$2,584.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>17/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0180532757 722 8430454MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,450.06</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>17/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0180521898 722 8940859MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$953.19</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>17/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0180526935 722 9454303MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$680.85</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>17/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0180538563 722 7923340MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$561.59</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>17/12/2026</td><td class='desc'>DEPOSITO EN EFECTIVO/0007165</td><td>Importación/Otros (IMP)</td><td class='num'>$17.48</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>18/12/2026</td><td class='desc'>SPEI RECIBIDOBMONEX/0188231711 112 0181226FAC. IMP/2026/00153</td><td>Importación/Otros (IMP)</td><td class='num'>$16,385.58</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>18/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0188153538 110 29104342612170934325139</td><td>PayPal</td><td class='num'>$11,739.52</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>18/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0187066673 706 3870845Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$11,150.51</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>18/12/2026</td><td class='desc'>SPEI RECIBIDOBMONEX/0191685123 112 0181226IMP/2026/00162</td><td>Importación/Otros (IMP)</td><td class='num'>$6,462.48</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>18/12/2026</td><td class='desc'>SPEI RECIBIDOBANAMEX/0190595870 002 0181226Zinahi Zurita</td><td>Otros ingresos</td><td class='num'>$3,000.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>18/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0188467677 722 7306909MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,368.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>18/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0188470191 722 7352977MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,259.70</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>18/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0188473319 722 7311089MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$734.50</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>18/12/2026</td><td class='desc'>DEPOSITO DE TERCERO/REFBNTC00557951 BBVA202624 BMRCASH</td><td>Otros ingresos</td><td class='num'>$328.86</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>19/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0196226696 706 2619928Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$7,576.06</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>20/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0102667627 706 2893511Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$13,056.52</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>21/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0108398759 706 8891735708891735</td><td>Shein</td><td class='num'>$92,024.95</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>21/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0108263157 706 8875755708875755</td><td>Shein</td><td class='num'>$28,587.44</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>21/12/2026</td><td class='desc'>SPEI RECIBIDOBANORTE/0110230977 072 0261221Termos navidad kfc</td><td>Otros ingresos</td><td class='num'>$14,600.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>21/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0108069460 706 0224729Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$13,713.71</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>21/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0108651721 110 89502632612181201005986</td><td>PayPal</td><td class='num'>$7,836.37</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>21/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0108880276 722 2271445MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$5,168.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>21/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0108893008 722 9296204MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$3,640.48</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>21/12/2026</td><td class='desc'>SPEI RECIBIDOBANORTE/0110814635 072 63038536303853 Conekta</td><td>Conekta</td><td class='num'>$3,440.50</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>21/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0108866989 722 7537284MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$2,584.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>21/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0108884642 722 8816508MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,467.59</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>21/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0108898998 722 9054730MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,360.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>21/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0108902314 722 4080291MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,234.43</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>21/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0108876340 722 2579151MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,075.99</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>22/12/2026</td><td class='desc'>SPEI RECIBIDOSANTANDER/0118055354 014 8650944LOTE DE VASOS</td><td>Otros ingresos</td><td class='num'>$177,500.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>22/12/2026</td><td class='desc'>SPEI RECIBIDOSANTANDER/0118012495 014 8646940SERVICIOS ADMIN</td><td>Otros ingresos</td><td class='num'>$17,400.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>22/12/2026</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0036345211 BNET 1599888805 pago BarPer</td><td>Otros ingresos</td><td class='num'>$9,256.80</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>22/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0116014624 110 50520502612211117690460</td><td>PayPal</td><td class='num'>$7,665.64</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>22/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0115029798 706 0650117Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$7,424.47</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>22/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0115987022 110 92967582612191251012735</td><td>PayPal</td><td class='num'>$6,898.16</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>22/12/2026</td><td class='desc'>DEPOSITO DE TERCERO/REFBNTC00557951 BBVA202635 BMRCASH</td><td>Otros ingresos</td><td class='num'>$4,453.82</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>22/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0115970429 110 37364762612201017682758</td><td>PayPal</td><td class='num'>$4,212.75</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>22/12/2026</td><td class='desc'>SPEI RECIBIDOBANAMEX/0120057070 002 0221226Zinahi Zurita Pacheco</td><td>Otros ingresos</td><td class='num'>$3,000.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>22/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0115832670 722 2590042MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,700.56</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>22/12/2026</td><td class='desc'>DEPOSITO DE TERCERO API/CTOAPIC00000016 APIC KPAY00000000011488</td><td>Otros ingresos</td><td class='num'>$944.60</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>22/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0115831109 722 6335929MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$479.13</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>22/12/2026</td><td class='desc'>COMPENSACION POR RETRASO/COMP SPEI</td><td>Otros ingresos</td><td class='num'>$0.01</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>23/12/2026</td><td class='desc'>VENTA FONDOS DE INVERSION/BBVAPYM B-5 00 OPERADO EN CANAL BNET</td><td>Rescate de inversión</td><td class='num'>$1,000,031.92</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>23/12/2026</td><td class='desc'>VENTA FONDOS DE INVERSION/BBVAPYM B-5 00 OPERADO EN CANAL BNET</td><td>Rescate de inversión</td><td class='num'>$500,039.27</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>23/12/2026</td><td class='desc'>SPEI RECIBIDOBAJIO/0124815913 030 2211028FS 391y392 Gracias</td><td>Otros ingresos</td><td class='num'>$421,526.60</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>23/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0121866306 706 6071060Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$7,890.14</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>23/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0122611231 110 38557402612221334366837</td><td>PayPal</td><td class='num'>$6,495.67</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>24/12/2026</td><td class='desc'>SPEI RECIBIDOBAJIO/0131211470 030 0000395395 Otakara</td><td>Distribuidores (FDIS)</td><td class='num'>$115,286.60</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>24/12/2026</td><td class='desc'>SPEI RECIBIDOBAJIO/0131241460 030 0000403403 Otakara</td><td>Distribuidores (FDIS)</td><td class='num'>$102,080.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>24/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0129322701 706 6991041Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$10,188.19</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>24/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0130201245 110 51316702612231051037476</td><td>PayPal</td><td class='num'>$10,008.63</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>24/12/2026</td><td class='desc'>REEMBOLSO DE NOMINA/IN 4209699929 DEVIART SA DE CV</td><td>Devolución SPEI</td><td class='num'>$1,890.20</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>24/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0130662956 722 1949584MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$514.40</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>24/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0130665408 722 2879679MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$373.80</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>24/12/2026</td><td class='desc'>COMPENSACION POR RETRASO/COMP SPEI</td><td>Otros ingresos</td><td class='num'>$0.01</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>25/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0135852988 706 6848907Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$9,926.29</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>26/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0139061936 706 7751707Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$4,347.12</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>27/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0143975173 706 5185341Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$5,923.99</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>28/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0150242588 722 9770402MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$250,000.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>28/12/2026</td><td class='desc'>TEF RECIBIDO HSBC/3708950803 021 0000001DASA75KGEQD3D5I</td><td>Amazon</td><td class='num'>$155,631.28</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>28/12/2026</td><td class='desc'>SPEI RECIBIDOSANTANDER/0150784292 014 8514277LOTE DE VASOS</td><td>Otros ingresos</td><td class='num'>$97,500.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>28/12/2026</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0073703516 BNET 0120836648 Vasos</td><td>Otros ingresos</td><td class='num'>$82,382.78</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>28/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0148458891 706 1193806711193806</td><td>Shein</td><td class='num'>$42,933.85</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>28/12/2026</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0065896430 BNET 0487301324 S177867</td><td>Otros ingresos</td><td class='num'>$31,638.42</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>28/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0148346111 706 1180028711180028</td><td>Shein</td><td class='num'>$19,482.18</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>28/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0148707535 110 63938852612240851043374</td><td>PayPal</td><td class='num'>$6,137.28</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>28/12/2026</td><td class='desc'>SPEI RECIBIDOBANORTE/0151599276 072 36906633690663 Femsa</td><td>Otros ingresos</td><td class='num'>$2,792.67</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>28/12/2026</td><td class='desc'>SPEI RECIBIDOBANORTE/0150817575 072 52408925240892 Conekta</td><td>Conekta</td><td class='num'>$2,244.23</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>28/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0148162933 706 7950583Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$1,536.65</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>28/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0148757139 722 9170660MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$765.40</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>28/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0148755339 722 7975619MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$629.85</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>28/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0148753783 722 8244072MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$257.20</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>29/12/2026</td><td class='desc'>TEF RECIBIDO BANORTE/3709784562 072 1234035BANCA OPERADORA CLUB DE GOLF</td><td>Importación/Otros (IMP)</td><td class='num'>$46,000.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>29/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0155144948 110 16166502612281017738131</td><td>PayPal</td><td class='num'>$5,483.98</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>29/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0155292756 110 05402562612271217734668</td><td>PayPal</td><td class='num'>$4,235.04</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>29/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0155160163 110 40646212612261234396026</td><td>PayPal</td><td class='num'>$3,628.35</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>29/12/2026</td><td class='desc'>SPEI RECIBIDOJP MORGAN/0155174116 110 98270482612251201056938</td><td>PayPal</td><td class='num'>$3,429.92</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>29/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0155237298 722 6065611MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$2,520.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>29/12/2026</td><td class='desc'>SPEI RECIBIDOARCUS FI/0154506459 706 0006826Transferencia de TikTok Shop P</td><td>TikTok Shop</td><td class='num'>$2,354.95</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>29/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0155194359 722 4654843MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$1,461.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>29/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0155192693 722 5257672MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$629.85</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>29/12/2026</td><td class='desc'>SPEI RECIBIDOMercado Pago/0155195784 722 5639108MERCADO\*PAGO</td><td>Mercado Libre</td><td class='num'>$447.04</td><td class='center'><span class="tag iva-si">Sí</span></td></tr></tbody><tfoot><tr><td colspan="3">Total BBVA Ingresos (202 movs)</td><td class="num">$8,153,295.41</td><td></td></tr></tfoot></table></div><div class="tab-pane " id="pane1"><table class="detalle"><thead><tr><th>Fecha</th><th>Concepto</th><th>Grupo</th><th>Monto</th><th>IVA</th></tr></thead><tbody><tr><td>01/12/26</td><td class='desc'>SPEI ENVIADO INBURSA/0040014389 036 0011226RENTA BODEGA 15</td><td>Renta</td><td class='num'>$98,500.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>01/12/26</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0093484034 BNET 0477989911 DECORACION POSADA</td><td>Proveedores / Pagos</td><td class='num'>$2,320.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>01/12/26</td><td class='desc'>SPEI ENVIADO BANAMEX/0040012426 002 0011226GAS BODEGA</td><td>Proveedores / Pagos</td><td class='num'>$580.53</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/26</td><td class='desc'>SPEI ENVIADO SCOTIABANK/0040194475 044 0021226SMS PROMOCION</td><td>Proveedores / Pagos</td><td class='num'>$406,000.40</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/26</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0053472016 BNET 0107037171 VIAJE</td><td>Proveedores / Pagos</td><td class='num'>$399,984.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/26</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0063940030 BNET 0147490186 RENTA BODEGA 3</td><td>Renta</td><td class='num'>$89,053.07</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/26</td><td class='desc'>SPEI ENVIADO BANORTE/0040189634 072 0021226CAJA 52 Y 51</td><td>Proveedores / Pagos</td><td class='num'>$23,596.23</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/26</td><td class='desc'>SPEI ENVIADO BAJIO/0040149361 030 0021226PIGMENTO GLITTER DORADO</td><td>Proveedores / Pagos</td><td class='num'>$17,065.22</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/26</td><td class='desc'>SPEI ENVIADO BANORTE/0040186928 072 0021226BAN-323307</td><td>Proveedores / Pagos</td><td class='num'>$12,120.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/26</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0053472038 BNET 0163554600 CIBERSEGURIDAD</td><td>Equipo / Servicios</td><td class='num'>$11,020.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/26</td><td class='desc'>SPEI ENVIADO BANAMEX/0040191813 002 0021226ETIQUETAS</td><td>Proveedores / Pagos</td><td class='num'>$9,709.61</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/26</td><td class='desc'>SPEI ENVIADO SANTANDER/0040114680 014 0021226RENTA IMPRESORAS</td><td>Renta</td><td class='num'>$4,176.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/26</td><td class='desc'>SPEI ENVIADO BANAMEX/0040118003 002 0021226CONTPAQ</td><td>Proveedores / Pagos</td><td class='num'>$3,583.24</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/26</td><td class='desc'>AMAZON/\*\*\*\*\*\*1563 RFC: ANE 140618P37 12:21 AUT: 617820</td><td>Otros gastos</td><td class='num'>$749.97</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/26</td><td class='desc'>SPEI ENVIADO JP MORGAN/0040144955 110 0021226PAQUETERIA</td><td>Paquetería / Envíos</td><td class='num'>$722.12</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/26</td><td class='desc'>SPEI ENVIADO JP MORGAN/0040146431 110 0021226PAQUETERIA</td><td>Paquetería / Envíos</td><td class='num'>$637.24</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>03/12/26</td><td class='desc'>SPEI ENVIADO BBASE/0040453097 145 0031226ANT. TERMOS METALICOS</td><td>Proveedores / Pagos</td><td class='num'>$641,553.31</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>03/12/26</td><td class='desc'>SPEI ENVIADO SANTANDER/0040355647 014 0031226POSADA</td><td>Proveedores / Pagos</td><td class='num'>$45,990.03</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>03/12/26</td><td class='desc'>PAYPAL \*TIKTOK/\*\*\*\*\*\*1563 RFC: OPM 150323DI1 13:13 AUT: 798282</td><td>Otros gastos</td><td class='num'>$756.32</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>04/12/26</td><td class='desc'>REPARTO UTIL SA PI 05772/RUT150225 G84 RENTA DICIEMBRE 2026 1 RUT-1240</td><td>Renta</td><td class='num'>$40,213.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>04/12/26</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0043890019 BNET 0477157088 GASOLINA</td><td>Combustible</td><td class='num'>$10,000.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>04/12/26</td><td class='desc'>PAYPAL \*TIKTOK/\*\*\*\*\*\*1563 RFC: OPM 150323DI1 13:56 AUT: 151704</td><td>Otros gastos</td><td class='num'>$336.50</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>04/12/26</td><td class='desc'>SERV BANCA INTERNET/OPS SERV BCA IN</td><td>Comisiones bancarias</td><td class='num'>$312.00</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>04/12/26</td><td class='desc'>SERV BANCA INTERNET/ADMON RENTA</td><td>Comisiones bancarias</td><td class='num'>$250.00</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>04/12/26</td><td class='desc'>IVA COM SERV BCA INTERNET/IVA COM SERV BC</td><td>Comisiones bancarias</td><td class='num'>$89.92</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>07/12/26</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0013791033 BNET 0196389082 MAQUINA 2PINKBONES</td><td>Proveedores / Pagos</td><td class='num'>$70,824.96</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>07/12/26</td><td class='desc'>SPEI ENVIADO BAJIO/0041509211 030 0071226PIGMENTO</td><td>Proveedores / Pagos</td><td class='num'>$7,986.60</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>07/12/26</td><td class='desc'>SPEI ENVIADO SANTANDER/0041341000 014 0071226MANTENIMIENTO BODEGA 15</td><td>Proveedores / Pagos</td><td class='num'>$4,860.34</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>07/12/26</td><td class='desc'>SPEI ENVIADO SANTANDER/0041323440 014 0071226CTE0120939MCMA03765776</td><td>Proveedores / Pagos</td><td class='num'>$3,800.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>07/12/26</td><td class='desc'>SPEI ENVIADO SANTANDER/0041338617 014 0071226AGUA BODEGA 15</td><td>Proveedores / Pagos</td><td class='num'>$1,411.72</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>07/12/26</td><td class='desc'>PAY PAL\*TIKTOK/\*\*\*\*\*\*1563 RFC: OPM 150323DI1 14:23 AUT: 367194</td><td>Otros gastos</td><td class='num'>$800.40</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>08/12/26</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0072942056 BNET 0444070569 RESINA</td><td>Insumos / Fletes</td><td class='num'>$221,284.71</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>08/12/26</td><td class='desc'>SPEI ENVIADO SANTANDER/0041654653 014 0081226REFACCIONES MAQUINA</td><td>Proveedores / Pagos</td><td class='num'>$87,697.16</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>08/12/26</td><td class='desc'>SPEI ENVIADO BANORTE/0041653186 072 0081226REPARACION AUTO</td><td>Proveedores / Pagos</td><td class='num'>$69,392.36</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>08/12/26</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0072942021 BNET 1539418994 BASURA</td><td>Proveedores / Pagos</td><td class='num'>$3,480.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>08/12/26</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0072942034 BNET 0190723924 CINTAS PARA MARCOS</td><td>Proveedores / Pagos</td><td class='num'>$1,361.10</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>09/12/26</td><td class='desc'>SPEI ENVIADO SANTANDER/0042093447 014 0091226ANTICIPO TIRA DE CUERO</td><td>Proveedores / Pagos</td><td class='num'>$17,400.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>10/12/26</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0019905026 BNET 1583700750 CONTABILIDAD NOV26</td><td>Proveedores / Pagos</td><td class='num'>$20,655.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>10/12/26</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0019905019 BNET 0477157088 GASOLINA</td><td>Combustible</td><td class='num'>$10,000.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>10/12/26</td><td class='desc'>SUPERCENTER LA CIMA/\*\*\*\*\*\*1563 RFC: NWM 9709244W4 13:52 AUT: 090003</td><td>Otros gastos</td><td class='num'>$4,764.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>10/12/26</td><td class='desc'>17308 LA CIMA/\*\*\*\*\*\*1563 RFC: DBM 11011043A 14:17 AUT: 638355</td><td>Otros gastos</td><td class='num'>$10.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>11/12/26</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0080596014 BNET 0452227398 32 FACTURAS OTAKAR</td><td>Proveedores / Pagos</td><td class='num'>$909,973.98</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>11/12/26</td><td class='desc'>SPEI ENVIADO BANREGIO/0042633804 058 0111226ACCESORIOS</td><td>Proveedores / Pagos</td><td class='num'>$10,440.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>11/12/26</td><td class='desc'>SPEI ENVIADO BANSI/0042628161 060 0111226ENVIO POPOTES</td><td>Insumos / Fletes</td><td class='num'>$9,106.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>11/12/26</td><td class='desc'>PAYPAL \*TIKTOK/\*\*\*\*\*\*1563 RFC: OPM 150323DI1 14:05 AUT: 686736</td><td>Otros gastos</td><td class='num'>$290.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>14/12/26</td><td class='desc'>REPARTO UTIL SA PI 05772/RUT150225 G84 RENTA DICIEMBRE 2026 1 RUT-1239</td><td>Renta</td><td class='num'>$37,797.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/26</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0078083018 BNET 0444070569 RESINA</td><td>Insumos / Fletes</td><td class='num'>$221,887.62</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/26</td><td class='desc'>SPEI ENVIADO HSBC/0043657059 021 0151226POPOTES 24CM</td><td>Insumos / Fletes</td><td class='num'>$85,882.34</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/26</td><td class='desc'>IMSS/INF/AFORE VIA ELECT./349B114115 PAGO SIPARE Z2946548109 202611 393850</td><td>Aportaciones / Línea de captura</td><td class='num'>$37,264.61</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>15/12/26</td><td class='desc'>SPEI ENVIADO HSBC/0043659436 021 0151226POPOTES 24CM</td><td>Insumos / Fletes</td><td class='num'>$30,379.24</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/26</td><td class='desc'>SPEI ENVIADO BANORTE/0043638730 072 0151226PROMOCION Y MARKETING</td><td>Proveedores / Pagos</td><td class='num'>$15,810.25</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/26</td><td class='desc'>SPEI ENVIADO BANORTE/0043662047 072 0151226PROMOCION Y MARKETING</td><td>Proveedores / Pagos</td><td class='num'>$9,025.31</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/26</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0049127015 BNET 1546097704 SELECCION TIKTOK</td><td>Proveedores / Pagos</td><td class='num'>$7,806.25</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/26</td><td class='desc'>SPEI ENVIADO BANORTE/0043666316 072 0151226AUTOAZUR</td><td>Proveedores / Pagos</td><td class='num'>$6,960.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/26</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0088601018 BNET 1570040284 ANIMACION</td><td>Proveedores / Pagos</td><td class='num'>$1,721.25</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>16/12/26</td><td class='desc'>SPEI ENVIADO BAJIO/0044212907 030 0161226ASESORIA FINANCIERA</td><td>Asesorías</td><td class='num'>$319,725.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>16/12/26</td><td class='desc'>SPEI ENVIADO BANAMEX/0044073915 002 0161226ENVIO ALSEA</td><td>Proveedores / Pagos</td><td class='num'>$24,640.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>16/12/26</td><td class='desc'>SPEI ENVIADO Mercado Pago/0044210929 722 0161226DEVOLUCION</td><td>Proveedores / Pagos</td><td class='num'>$9,097.00</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>16/12/26</td><td class='desc'>SPEI ENVIADO BANAMEX/0044097179 002 0161226CASETAS ALSEA</td><td>Proveedores / Pagos</td><td class='num'>$2,819.99</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>16/12/26</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0042443022 BNET 0477989911 DECORACION</td><td>Proveedores / Pagos</td><td class='num'>$2,320.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>16/12/26</td><td class='desc'>SPEI ENVIADO JP MORGAN/0044095573 110 0161226PAQUETERIA</td><td>Paquetería / Envíos</td><td class='num'>$373.96</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>17/12/26</td><td class='desc'>SPEI ENVIADO BANORTE/0044337359 072 0171226CAJA 51</td><td>Proveedores / Pagos</td><td class='num'>$112,537.51</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>17/12/26</td><td class='desc'>SPEI ENVIADO HSBC/0044334272 021 0171226BOLSA EMPAQUE</td><td>Proveedores / Pagos</td><td class='num'>$44,172.80</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>17/12/26</td><td class='desc'>LIV GDL PLAZA PATRIA/\*\*\*\*\*\*1563 RFC: DLI 931201MI9 13:07 AUT: 911606</td><td>Otros gastos</td><td class='num'>$15,500.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>17/12/26</td><td class='desc'>SPEI ENVIADO BANORTE/0044339127 072 0171226CAJA 51</td><td>Proveedores / Pagos</td><td class='num'>$8,440.74</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>17/12/26</td><td class='desc'>SPEI ENVIADO SCOTIABANK/0044413363 044 0171226POSITIVO</td><td>Proveedores / Pagos</td><td class='num'>$139.20</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>21/12/26</td><td class='desc'>SPEI ENVIADO BANORTE/0045518934 072 0211226CONTROL DE PLAGAS</td><td>Proveedores / Pagos</td><td class='num'>$3,456.80</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>21/12/26</td><td class='desc'>KLAVIYO INC. SOFTWARE/\*\*\*\*\*\*1563 USD 150.00TC020.1931AUT: 126246</td><td>Otros gastos</td><td class='num'>$3,028.97</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>22/12/26</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0098847023 BNET 0477157088 GASOLINA</td><td>Combustible</td><td class='num'>$10,000.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>22/12/26</td><td class='desc'>SPEI ENVIADO BANORTE/0045748672 072 0221226ASESORIA LEGAL</td><td>Asesorías</td><td class='num'>$3,000.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>23/12/26</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0014060040 BNET 0452227398 41 FACTURAS OTAKAR</td><td>Proveedores / Pagos</td><td class='num'>$1,177,058.70</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>23/12/26</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0019123021 BNET 0452227398 29 FACTURAS OTAKAR</td><td>Proveedores / Pagos</td><td class='num'>$1,000,430.64</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>23/12/26</td><td class='desc'>SAT/GUIA:0087148 REF:042697B7110051997498 CIE:0844985</td><td>Impuestos federales</td><td class='num'>$33,476.00</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>23/12/26</td><td class='desc'>LIV GDL PLAZA PATRIA/\*\*\*\*\*\*1563 RFC: DLI 931201MI9 13:36 AUT: 550482</td><td>Otros gastos</td><td class='num'>$18,999.05</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>23/12/26</td><td class='desc'>SAT/GUIA:0083891 REF:042697BU060051992417 CIE:0844985</td><td>Impuestos federales</td><td class='num'>$10,858.00</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>23/12/26</td><td class='desc'>IPHONE4LIFE/\*\*\*\*\*\*1563 RFC: IAOL000108224 15:04 AUT: 666455</td><td>Otros gastos</td><td class='num'>$10,500.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>23/12/26</td><td class='desc'>CFEMATICO DX14P1 MU/\*\*\*\*\*\*1563 RFC: CSS 160330CP7 10:54 AUT: 129903</td><td>Otros gastos</td><td class='num'>$8,758.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>23/12/26</td><td class='desc'>CFEMATICO DX14P1 MU/\*\*\*\*\*\*1563 RFC: CSS 160330CP7 10:53 AUT: 109143</td><td>Otros gastos</td><td class='num'>$5,658.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>23/12/26</td><td class='desc'>CFEMATICO DX14P1 MU/\*\*\*\*\*\*1563 RFC: CSS 160330CP7 10:55 AUT: 149379</td><td>Otros gastos</td><td class='num'>$76.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>24/12/26</td><td class='desc'>PAGO DE NOMINA/IN 4209699929 DEVIART SA DE CV</td><td>Nómina</td><td class='num'>$33,523.80</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>24/12/26</td><td class='desc'>SPEI ENVIADO BAJIO/0046572003 030 0241226TRANSPASO DE CUENTAS</td><td>Proveedores / Pagos</td><td class='num'>$5,000.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>24/12/26</td><td class='desc'>SPEI ENVIADO JP MORGAN/0046564911 110 0241226PAQUETERIA</td><td>Paquetería / Envíos</td><td class='num'>$439.21</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>28/12/26</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0002696034 BNET 0443432513 588 GUIAS MX</td><td>Paquetería / Envíos</td><td class='num'>$238,117.70</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>28/12/26</td><td class='desc'>PAGO CUENTA DE TERCERO/ 0002696019 BNET 0443432513 2 GUIAS USA</td><td>Paquetería / Envíos</td><td class='num'>$9,007.74</td><td class='center'><span class="tag iva-si">Sí</span></td></tr></tbody><tfoot><tr><td colspan="3">Total BBVA Egresos (84 movs)</td><td class="num">$6,840,545.72</td><td></td></tr></tfoot></table></div><div class="tab-pane " id="pane2"><table class="detalle"><thead><tr><th>Fecha</th><th>Concepto</th><th>Grupo</th><th>Monto</th><th>IVA</th></tr></thead><tbody><tr><td>07/12/2026</td><td class='desc'>MERCADO\*PAGO 722969010766610004</td><td>Mercado Libre</td><td class='num'>$126,736.55</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>08/12/2026</td><td class='desc'>fac-S167469 012650001368369176</td><td>Importación/Otros (IMP)</td><td class='num'>$101,894.40</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>08/12/2026</td><td class='desc'>PAGO F 156 072375006843312832</td><td>Importación/Otros (IMP)</td><td class='num'>$69,000.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>14/12/2026</td><td class='desc'>RESTANTECUPS2026 012691001186299869</td><td>Importación/Otros (IMP)</td><td class='num'>$20,000.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>22/12/2026</td><td class='desc'>FS TAMARINDO 002180701604280139</td><td>Otros ingresos</td><td class='num'>$40,000.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr></tbody><tfoot><tr><td colspan="3">Total Santander Ingresos (5 movs)</td><td class="num">$357,630.95</td><td></td></tr></tfoot></table></div><div class="tab-pane " id="pane3"><table class="detalle"><thead><tr><th>Fecha</th><th>Concepto</th><th>Grupo</th><th>Monto</th><th>IVA</th></tr></thead><tbody><tr><td>01/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$10,000.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>01/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$8,644.37</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>01/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$7,324.70</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>01/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$7,091.05</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>01/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$1,234.08</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>01/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$1.16</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$8,682.95</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>02/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$3,886.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>03/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$1,173.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>04/12/2026</td><td class='desc'>CARGO PAGO NOMINA POR APLICAR</td><td>Nómina</td><td class='num'>$34,955.60</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>07/12/2026</td><td class='desc'>CONSUMO INTERNACIONAL MC</td><td>Compras con tarjeta</td><td class='num'>$3,009.98</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>07/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$2,299.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>07/12/2026</td><td class='desc'>PAGO CHEQUE EFECTIVO</td><td>Cheque en efectivo</td><td class='num'>$2,142.00</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>07/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$1,055.29</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>07/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$987.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>07/12/2026</td><td class='desc'>CONSUMO INTERNACIONAL MC</td><td>Compras con tarjeta</td><td class='num'>$638.78</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>07/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$554.89</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>08/12/2026</td><td class='desc'>PAGO CHEQUE EFECTIVO</td><td>Cheque en efectivo</td><td class='num'>$25,000.00</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>08/12/2026</td><td class='desc'>PAGO CHEQUE EFECTIVO</td><td>Cheque en efectivo</td><td class='num'>$4,667.16</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>08/12/2026</td><td class='desc'>CONSUMO INTERNACIONAL MC</td><td>Compras con tarjeta</td><td class='num'>$399.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>09/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$11,700.48</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>09/12/2026</td><td class='desc'>CONSUMO INTERNACIONAL MC</td><td>Compras con tarjeta</td><td class='num'>$2,804.55</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>09/12/2026</td><td class='desc'>CONSUMO INTERNACIONAL MC</td><td>Compras con tarjeta</td><td class='num'>$1,308.48</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>09/12/2026</td><td class='desc'>CONSUMO INTERNACIONAL MC</td><td>Compras con tarjeta</td><td class='num'>$397.15</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>09/12/2026</td><td class='desc'>CONSUMO INTERNACIONAL MC</td><td>Compras con tarjeta</td><td class='num'>$100.26</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>11/12/2026</td><td class='desc'>CARGO PAGO NOMINA POR APLICAR</td><td>Nómina</td><td class='num'>$32,956.80</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>11/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$15,000.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>11/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$10,000.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>11/12/2026</td><td class='desc'>CARGO PAGO NOMINA POR APLICAR</td><td>Nómina</td><td class='num'>$9,452.00</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>11/12/2026</td><td class='desc'>CONSUMO INTERNACIONAL MC</td><td>Compras con tarjeta</td><td class='num'>$399.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>14/12/2026</td><td class='desc'>CARGO PAGO NOMINA POR APLICAR</td><td>Nómina</td><td class='num'>$99,894.00</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>14/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$4,215.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>14/12/2026</td><td class='desc'>PAGO CHEQUE EFECTIVO</td><td>Cheque en efectivo</td><td class='num'>$2,142.00</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>14/12/2026</td><td class='desc'>CONSUMO INTERNACIONAL MC</td><td>Compras con tarjeta</td><td class='num'>$1,120.15</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>14/12/2026</td><td class='desc'>CONSUMO INTERNACIONAL MC</td><td>Compras con tarjeta</td><td class='num'>$981.06</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>14/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$873.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>14/12/2026</td><td class='desc'>CONSUMO INTERNACIONAL MC</td><td>Compras con tarjeta</td><td class='num'>$400.43</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>CARGO PAGO NOMINA POR APLICAR</td><td>Nómina</td><td class='num'>$35,172.80</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>DOMICILIACION PAGO SERVICIO</td><td>Otros gastos</td><td class='num'>$12,234.08</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$2,893.22</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>PAGO CHEQUE EFECTIVO</td><td>Cheque en efectivo</td><td class='num'>$1,415.00</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>CONSUMO INTERNACIONAL MC</td><td>Compras con tarjeta</td><td class='num'>$1,089.72</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$582.96</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>15/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$97.04</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>17/12/2026</td><td class='desc'>CONSUMO INTERNACIONAL MC</td><td>Compras con tarjeta</td><td class='num'>$783.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>18/12/2026</td><td class='desc'>CARGO PAGO NOMINA POR APLICAR</td><td>Nómina</td><td class='num'>$32,956.40</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>21/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$11,664.35</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>21/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$2,923.20</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>21/12/2026</td><td class='desc'>PAGO CHEQUE EFECTIVO</td><td>Cheque en efectivo</td><td class='num'>$2,142.00</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>22/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$10,000.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>22/12/2026</td><td class='desc'>PAGO CHEQUE EFECTIVO</td><td>Cheque en efectivo</td><td class='num'>$6,518.15</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>22/12/2026</td><td class='desc'>CONSUMO INTERNACIONAL MC</td><td>Compras con tarjeta</td><td class='num'>$175.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>22/12/2026</td><td class='desc'>CONSUMO INTERNACIONAL MC</td><td>Compras con tarjeta</td><td class='num'>$100.31</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>24/12/2026</td><td class='desc'>CARGO PAGO NOMINA POR APLICAR</td><td>Nómina</td><td class='num'>$1,890.20</td><td class='center'><span class="tag iva-no">No</span></td></tr>
-<tr><td>28/12/2026</td><td class='desc'>CONSUMO INTERNACIONAL MC</td><td>Compras con tarjeta</td><td class='num'>$5,985.07</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>28/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$1,760.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>28/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$1,530.46</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>28/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$1,405.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr>
-<tr><td>28/12/2026</td><td class='desc'>CONSUMO LOCAL AJENO</td><td>Compras con tarjeta</td><td class='num'>$1,019.00</td><td class='center'><span class="tag iva-si">Sí</span></td></tr></tbody><tfoot><tr><td colspan="3">Total Santander Egresos (59 movs)</td><td class="num">$451,827.33</td><td></td></tr></tfoot></table></div>
-  <footer>Uso interno · No sustituye declaración fiscal oficial · Deviart SA de CV · Generado automáticamente</footer>
+
+  <h2 class="sec">⚠️ A revisar con el contador</h2>
+  <div class="flags"><div class="flag"><span class="ic">❓</span><div><b>Asesorías $322,725</b> → IVA acreditable $44,514. Confirmar con el contador si el CFDI es <b>gravable o exento</b>; si es exento, el acreditable baja ~$44,514.</div></div>
+<div class="flag"><span class="ic">📄</span><div><b>IVA acreditable solo con CFDI válido.</b> Cada pago a proveedor por SPEI requiere su factura para poder acreditar el IVA.</div></div>
+<div class="flag"><span class="ic">🛒</span><div><b>Retenciones de plataformas.</b> Amazon, Mercado Libre y otras retienen IVA; ese IVA retenido se resta en la declaración oficial (aquí no está aplicado).</div></div>
+<div class="flag"><span class="ic">💡</span><div><b>Saldo a favor $-258,814.</b> El IVA pagado a proveedores supera al cobrado en ventas; se puede <b>acreditar contra meses siguientes</b> o solicitar en devolución. Confirmar tratamiento con el contador.</div></div></div>
+
+  <footer>Uso interno · Estimado por flujo bancario · No sustituye declaración fiscal oficial · Deviart SA de CV</footer>
 </div>
 <script>
 const fmt = v => '$' + v.toLocaleString('es-MX',{maximumFractionDigits:0});
-function showTab(i){ document.querySelectorAll('.tab-pane').forEach((p,j)=>p.classList.toggle('active',i===j)); document.querySelectorAll('.tab-btn').forEach((b,j)=>b.classList.toggle('active',i===j)); }
-const optsH={ indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>fmt(c.parsed.x)}}}, scales:{x:{ticks:{callback:v=>fmt(v)}}} };
-new Chart(document.getElementById('chIng'),{type:'bar',data:{labels:["Otros ingresos", "Mercado Libre", "Shein", "PayPal", "Importación/Otros (IMP)", "TikTok Shop", "Amazon", "Distribuidores (FDIS)", "Conekta", "Facturación directa"],datasets:[{data:[1783967.14, 886802.14, 551626.85, 487504.96, 388327.14, 347558.33, 248466.05, 217366.6, 45109.33, 43064.42],backgroundColor:'#22c55e',borderRadius:4}]},options:optsH});
-new Chart(document.getElementById('chEgr'),{type:'bar',data:{labels:["Insumos / Fletes", "Asesorías", "Renta", "Paquetería / Envíos", "Compras con tarjeta", "Otros gastos", "Combustible", "Equipo / Servicios"],datasets:[{data:[568539.91, 322725.0, 269739.07, 249297.97, 148289.14, 82461.29, 30000.0, 11020.0],backgroundColor:'#3b82f6',borderRadius:4}]},options:optsH});
+const optsH = { indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>fmt(c.parsed.x)}}}, scales:{x:{ticks:{callback:v=>fmt(v)}}} };
+new Chart(document.getElementById('chT'),{type:'bar',data:{labels:["Otros ingresos", "Mercado Libre", "Shein", "PayPal", "Importación/Otros (IMP)", "TikTok Shop", "Amazon", "Distribuidores (FDIS)", "Conekta", "Facturación directa"],datasets:[{data:[246064.43, 122317.54, 76086.46, 67242.06, 53562.36, 47939.08, 34271.18, 29981.6, 6221.98, 5939.92],backgroundColor:'#16a34a',borderRadius:4}]},options:optsH});
+new Chart(document.getElementById('chA'),{type:'bar',data:{labels:["Proveedores / Pagos", "Insumos / Fletes", "Asesorías", "Renta", "Paquetería / Envíos", "Compras con tarjeta", "Otros gastos", "Combustible", "Equipo / Servicios"],datasets:[{data:[716431.07, 78419.3, 44513.79, 37205.39, 34385.93, 20453.67, 11373.97, 4137.93, 1520.0],backgroundColor:'#2563eb',borderRadius:4}]},options:optsH});
 </script></body></html>
